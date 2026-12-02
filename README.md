@@ -10,6 +10,7 @@ A browser teleprompter built with plain HTML, CSS and JavaScript. It has no buil
   - Mirror horizontally and/or flip vertically for beam-splitter teleprompter glass
   - Speed slider with a matching number box (0–100)
   - Font size, side margins, line spacing and reading-line position
+  - Dims the lines above and below the reading line (adjustable, 0 = off)
   - Optional 3-2-1 countdown, a highlight colour for bold words, and an uppercase mode
   - Progress bar and time remaining
   - Fullscreen, auto-hiding controls, and a screen wake lock while scrolling

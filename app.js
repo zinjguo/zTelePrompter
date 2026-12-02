@@ -17,6 +17,7 @@
     margin: 10,         // % of width, each side
     lineHeight: 1.4,
     guidePos: 35,       // reading line, % from top
+    dim: 60,            // % darkening of lines outside the reading line (0 = off)
     mirrorH: false,
     mirrorV: false,
     showGuide: true,
@@ -32,6 +33,7 @@
     margin:     { min: 0,  max: 40,  step: 0.5 },
     lineHeight: { min: 1,  max: 3,   step: 0.05 },
     guidePos:   { min: 5,  max: 90,  step: 1 },
+    dim:        { min: 0,  max: 90,  step: 5 },
   };
 
   const WPM = 150; // estimated speaking rate for the editor's time estimate
@@ -453,6 +455,8 @@
   const scroller = $('#scroller');
   const pBody = $('#pBody');
   const guide = $('#guide');
+  const dimTop = $('#dimTop');
+  const dimBottom = $('#dimBottom');
   const countdownEl = $('#countdownEl');
   const pControls = $('#pControls');
   const progressBar = $('#progressBar');
@@ -514,6 +518,8 @@
     pBody.classList.toggle('hl', settings.highlightBold);
     stage.style.transform = `scale(${settings.mirrorH ? -1 : 1}, ${settings.mirrorV ? -1 : 1})`;
     guide.hidden = !settings.showGuide;
+    stage.style.setProperty('--dim', String(settings.dim / 100));
+    dimTop.hidden = dimBottom.hidden = settings.dim === 0;
     layout();
   }
 
@@ -526,6 +532,10 @@
     scroller.style.paddingBottom = H + 'px';
     guide.style.top = top + 'px';
     guide.style.height = P.lineH + 'px';
+    // Dim everything outside the reading band, fading over a third of a line.
+    stage.style.setProperty('--fade', Math.round(P.lineH / 3) + 'px');
+    dimTop.style.height = top + 'px';
+    dimBottom.style.height = Math.max(0, H - top - P.lineH) + 'px';
     P.max = Math.max(0, pBody.offsetHeight - P.lineH);
     P.pos = ratio * P.max; // keep place when font/margins change
     render();
@@ -770,6 +780,7 @@
     ['margin', '#marginRange', '#marginNum'],
     ['lineHeight', '#lhRange', '#lhNum'],
     ['guidePos', '#guideRange', '#guideNum'],
+    ['dim', '#dimRange', '#dimNum'],
   ].map(([key, r, n]) => ({ key, range: $(r), num: $(n) }));
 
   const TOGGLES = [

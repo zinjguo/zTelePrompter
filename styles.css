@@ -177,7 +177,24 @@ body.prompting { overflow: hidden; }
   border-top: 1px solid rgba(79, 140, 255, .35);
   border-bottom: 1px solid rgba(79, 140, 255, .35);
   pointer-events: none;
+  z-index: 2;
+}
+/* Black veils above and below the reading line; they fade softly into it. */
+.dim {
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
   z-index: 1;
+  --veil: rgba(0, 0, 0, var(--dim, .6));
+}
+#dimTop {
+  top: 0;
+  background: linear-gradient(to bottom, var(--veil) calc(100% - var(--fade, 24px)), transparent);
+}
+#dimBottom {
+  bottom: 0;
+  background: linear-gradient(to top, var(--veil) calc(100% - var(--fade, 24px)), transparent);
 }
 #guide .arrow {
   position: absolute;
@@ -199,7 +216,7 @@ body.prompting { overflow: hidden; }
   font: 800 min(40vw, 40vh)/1 Arial, sans-serif;
   color: #fff;
   background: rgba(0, 0, 0, .6);
-  z-index: 2;
+  z-index: 3;
 }
 
 /* Bottom shelf: the first row is always visible; the rest slides away. */

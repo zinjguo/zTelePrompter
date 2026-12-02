@@ -68,6 +68,8 @@
     <div id="scroller">
       <div id="pBody" class="prompter-body"></div>
     </div>
+    <div id="dimTop" class="dim" aria-hidden="true"></div>
+    <div id="dimBottom" class="dim" aria-hidden="true"></div>
     <div id="countdownEl" hidden></div>
   </div>
 
@@ -112,6 +114,11 @@
         <span>Reading line %</span>
         <input id="guideRange" type="range">
         <input id="guideNum" type="number" class="num" inputmode="numeric">
+      </label>
+      <label class="ctl" title="How much to dim the lines above and below the reading line (0 = off)">
+        <span>Dim others %</span>
+        <input id="dimRange" type="range">
+        <input id="dimNum" type="number" class="num" inputmode="numeric">
       </label>
     </div>
     <div class="pc-row toggles">
