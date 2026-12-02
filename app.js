@@ -142,10 +142,20 @@
   let currentId = load(KEYS.current, null);
 
   const persistScripts = () => store(KEYS.scripts, scripts);
+  // Every option (sliders, checkboxes, shortcuts, shelf state) is in `settings` and saved here.
+  // Saves are batched while a slider is dragged and flushed whenever the page is closed or hidden.
   let settingsTimer = 0;
-  const persistSettingsSoon = () => {
+  let settingsPending = false;
+  const flushSettings = () => {
     clearTimeout(settingsTimer);
-    settingsTimer = setTimeout(() => store(KEYS.settings, settings), 250);
+    if (!settingsPending) return;
+    settingsPending = false;
+    store(KEYS.settings, settings);
+  };
+  const persistSettingsSoon = () => {
+    settingsPending = true;
+    clearTimeout(settingsTimer);
+    settingsTimer = setTimeout(flushSettings, 250);
   };
 
   /* ================= Helpers ================= */
@@ -384,8 +394,12 @@
   $('#btnStart').addEventListener('click', openPrompter);
   searchEl.addEventListener('input', renderList);
 
-  window.addEventListener('beforeunload', flushSave);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) flushSave(); });
+  // Save anything pending when the tab closes, reloads, or goes to the background.
+  // (pagehide covers mobile/tablet browsers, which often skip beforeunload.)
+  const flushAll = () => { flushSave(); flushSettings(); };
+  window.addEventListener('beforeunload', flushAll);
+  window.addEventListener('pagehide', flushAll);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) flushAll(); });
 
   // Keep multiple open tabs in sync.
   window.addEventListener('storage', (e) => {
