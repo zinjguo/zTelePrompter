@@ -23,6 +23,7 @@
     countdown: true,
     highlightBold: true,
     uppercase: false,
+    shelfOpen: true,    // prompter settings shelf expanded
   });
 
   const RANGES = {
@@ -486,6 +487,7 @@
     pHelp.hidden = true;
     syncControls();
     applySettings();
+    setShelf(settings.shelfOpen, false);
     updatePlayButton();
     showControls();
     cancelAnimationFrame(P.raf);
@@ -638,6 +640,85 @@
 
   prompter.addEventListener('mousemove', showControls);
 
+  /* ----- Settings shelf: row 1 always visible, the rest swipes / taps away ----- */
+  const shelfBody = $('#shelfBody');
+  const shelfInner = shelfBody.querySelector('.shelf-inner');
+  const shelfHandle = $('#shelfHandle');
+  const INTERACTIVE = 'input, select, textarea, a, label, button:not(#shelfHandle)';
+  let shelfDrag = null;
+  let shelfJustDragged = false;
+
+  function setShelf(open, animate = true) {
+    const full = shelfInner.offsetHeight;
+    shelfHandle.setAttribute('aria-expanded', String(open));
+    shelfBody.toggleAttribute('inert', !open); // collapsed controls can't be tabbed into
+    if (!animate || (open && Math.abs(shelfBody.offsetHeight - full) < 1)) {
+      shelfBody.style.transition = 'none';
+      shelfBody.style.height = open ? 'auto' : '0px';
+      void shelfBody.offsetHeight;
+      shelfBody.style.transition = '';
+    } else {
+      // Animate from the current pixel height to the target, then let "open" go back to auto.
+      shelfBody.style.height = shelfBody.offsetHeight + 'px';
+      void shelfBody.offsetHeight;
+      shelfBody.style.height = (open ? full : 0) + 'px';
+    }
+    if (settings.shelfOpen !== open) { settings.shelfOpen = open; persistSettingsSoon(); }
+  }
+
+  shelfBody.addEventListener('transitionend', (e) => {
+    if (e.target === shelfBody && settings.shelfOpen) shelfBody.style.height = 'auto';
+  });
+
+  const toggleShelf = () => setShelf(!settings.shelfOpen);
+
+  shelfHandle.addEventListener('click', () => {
+    if (shelfJustDragged) return; // a swipe already handled this gesture
+    toggleShelf();
+    shelfHandle.blur();
+  });
+
+  pControls.addEventListener('pointerdown', (e) => {
+    shelfJustDragged = false;
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    if (e.target.closest(INTERACTIVE)) return; // sliders, buttons, checkboxes keep working
+    shelfDrag = {
+      id: e.pointerId,
+      y: e.clientY,
+      startH: shelfBody.offsetHeight,
+      full: shelfInner.offsetHeight,
+      moved: false,
+    };
+  });
+
+  // Listen on window so a mouse drag keeps working after the pointer leaves the bar.
+  window.addEventListener('pointermove', (e) => {
+    if (!shelfDrag || e.pointerId !== shelfDrag.id) return;
+    const dy = e.clientY - shelfDrag.y;
+    if (!shelfDrag.moved) {
+      if (Math.abs(dy) < 6) return;
+      shelfDrag.moved = true;
+      shelfBody.style.transition = 'none';
+    }
+    shelfBody.style.height = clamp(shelfDrag.startH - dy, 0, shelfDrag.full) + 'px';
+  });
+
+  const endShelfDrag = (e) => {
+    if (!shelfDrag || e.pointerId !== shelfDrag.id) return;
+    const d = shelfDrag;
+    shelfDrag = null;
+    if (!d.moved) return;
+    shelfJustDragged = true;
+    shelfBody.style.transition = '';
+    const dy = e.clientY - d.y;
+    // A clear flick decides; otherwise snap to whichever is closer.
+    const open = dy > 30 ? false : dy < -30 ? true : shelfBody.offsetHeight > d.full / 2;
+    setShelf(open);
+    showControls();
+  };
+  window.addEventListener('pointerup', endShelfDrag);
+  window.addEventListener('pointercancel', endShelfDrag);
+
   function toggleFullscreen() {
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     else if (prompter.requestFullscreen) prompter.requestFullscreen().catch(() => toast('Fullscreen is not available here.'));
@@ -781,6 +862,7 @@
       case 'v': case 'V': setSetting('mirrorV', !settings.mirrorV); break;
       case 'g': case 'G': setSetting('showGuide', !settings.showGuide); break;
       case 'f': case 'F': toggleFullscreen(); break;
+      case 's': case 'S': toggleShelf(); break;
       case '?': pHelp.hidden = !pHelp.hidden; if (!pHelp.hidden) pause(); break;
       default: handled = false;
     }

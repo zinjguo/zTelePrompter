@@ -31,6 +31,7 @@ A browser teleprompter built with plain HTML, CSS and JavaScript. It has no buil
 | H / V | Mirror horizontally / flip vertically |
 | G | Reading line on/off |
 | F | Fullscreen |
+| S | Show / hide the settings shelf |
 | Esc | Back to editor |
 
 ## Run locally

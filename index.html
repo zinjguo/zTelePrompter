@@ -71,8 +71,12 @@
     <div id="countdownEl" hidden></div>
   </div>
 
-  <div id="pControls">
-    <div class="pc-row">
+  <div id="pControls" class="shelf">
+    <button id="shelfHandle" class="shelf-handle" type="button" aria-controls="shelfBody" aria-expanded="true"
+            title="Show / hide settings (S) — or swipe the bar up / down">
+      <span class="grip" aria-hidden="true"></span>
+    </button>
+    <div class="pc-row main">
       <button id="pPlay" class="btn primary pbtn" type="button" title="Play / pause (Space)">▶ Play</button>
       <button id="pRestart" class="btn pbtn" type="button" title="Back to start (Home)">⏮</button>
       <label class="ctl speed">
@@ -86,6 +90,8 @@
       <button id="pHelpBtn" class="btn pbtn" type="button" title="Keyboard shortcuts (?)">?</button>
       <button id="pExit" class="btn pbtn" type="button" title="Back to editor (Esc)">✕ Exit</button>
     </div>
+    <div id="shelfBody" class="shelf-body">
+    <div class="shelf-inner">
     <div class="pc-row">
       <label class="ctl">
         <span>Font size</span>
@@ -116,6 +122,8 @@
       <label class="toggle"><input id="optHighlight" type="checkbox"> Highlight bold</label>
       <label class="toggle"><input id="optUpper" type="checkbox"> UPPERCASE</label>
     </div>
+    </div>
+    </div>
   </div>
 
   <div id="pHelp" hidden>
@@ -133,6 +141,7 @@
         <dt>H / V</dt><dd>Mirror horizontally / flip vertically</dd>
         <dt>G</dt><dd>Toggle reading line</dd>
         <dt>F</dt><dd>Fullscreen</dd>
+        <dt>S</dt><dd>Show / hide the settings shelf (or swipe the bar)</dd>
         <dt>Esc</dt><dd>Exit to editor</dd>
         <dt>Mouse wheel / drag</dt><dd>Scroll manually</dd>
         <dt>Click / tap text</dt><dd>Play / pause</dd>

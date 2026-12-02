@@ -202,26 +202,67 @@ body.prompting { overflow: hidden; }
   z-index: 2;
 }
 
+/* Bottom shelf: the first row is always visible; the rest slides away. */
 #pControls {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
   z-index: 4;
-  padding: 10px 14px 12px;
-  background: rgba(15, 17, 21, .94);
+  padding: 0 14px calc(10px + env(safe-area-inset-bottom));
+  background: rgba(15, 17, 21, .95);
   border-top: 1px solid var(--border);
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, .45);
+  font-size: 13px;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none; /* lets us track vertical swipes on the bar */
+}
+#prompter.idle #pControls { opacity: .55; transition: opacity .3s; }
+#prompter.idle #pControls:hover { opacity: 1; }
+.shelf-handle {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 22px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+}
+.shelf-handle:active { cursor: grabbing; }
+.shelf-handle:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 8px; }
+.shelf-handle .grip {
+  width: 44px;
+  height: 5px;
+  border-radius: 3px;
+  background: #4a5160;
+  transition: background .15s;
+}
+.shelf-handle:hover .grip { background: var(--muted); }
+.shelf-body {
+  overflow: hidden;
+  transition: height .25s ease;
+}
+.shelf-inner {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  font-size: 13px;
-  transition: opacity .3s;
-  user-select: none;
+  padding-top: 10px;
+  margin-top: 10px;
+  border-top: 1px solid var(--border);
 }
-#prompter.idle #pControls { opacity: 0; pointer-events: none; }
 .pc-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 .pc-row .spacer { flex: 1; }
 .pbtn { padding: 6px 12px; }
+@media (pointer: coarse) {
+  .pbtn { padding: 10px 14px; }
+  .shelf-handle { height: 30px; }
+  .toggle input { width: 20px; height: 20px; }
+}
 #pPlay { min-width: 92px; }
 .ctl { display: flex; align-items: center; gap: 8px; color: var(--muted); }
 .ctl input[type=range] { width: 130px; accent-color: var(--accent); }
