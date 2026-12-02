@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f1115">
+  <title>zTelePrompter</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%234f8cff'/%3E%3Cpath d='M16 20h32M16 32h32M16 44h20' stroke='white' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ================= Library + Editor ================= -->
+<div id="app">
+  <aside id="sidebar">
+    <div class="side-head">
+      <h1 class="brand">zTelePrompter</h1>
+      <button id="btnNew" class="btn primary" type="button">+ New script</button>
+    </div>
+    <input id="search" class="input" type="search" placeholder="Search scripts…" autocomplete="off">
+    <ul id="scriptList" class="script-list" aria-label="Saved scripts"></ul>
+    <div class="side-foot">
+      <button id="btnImport" class="btn small" type="button" title="Import .txt or exported .json files">Import</button>
+      <button id="btnExport" class="btn small" type="button" title="Download a backup of all scripts">Export all</button>
+      <input id="fileImport" type="file" accept=".txt,.json,text/plain,application/json" multiple hidden>
+    </div>
+    <p class="side-note">Scripts are saved in this browser only (local storage). Use <em>Export all</em> to back them up.</p>
+  </aside>
+
+  <main id="main">
+    <section id="emptyState" class="empty" hidden>
+      <h2>No script selected</h2>
+      <p>Create a new script, then paste or type your text.</p>
+      <button id="btnNew2" class="btn primary" type="button">+ New script</button>
+    </section>
+
+    <section id="editorPane" hidden>
+      <div class="editor-toolbar">
+        <input id="title" class="input title-input" type="text" placeholder="Script title" maxlength="120" autocomplete="off">
+        <div class="tb-group">
+          <button id="btnBold" class="btn icon" type="button" title="Bold selected words (Ctrl+B)"><b>B</b></button>
+          <button id="btnUnbold" class="btn small" type="button" title="Remove bold from the selection">Clear bold</button>
+        </div>
+        <div class="tb-group grow">
+          <span id="stats" class="muted"></span>
+          <span id="saveState" class="muted save-state"></span>
+        </div>
+        <div class="tb-group">
+          <button id="btnDelete" class="btn small danger" type="button">Delete</button>
+          <button id="btnStart" class="btn primary" type="button" title="Start prompter (Ctrl+Enter)">▶ Start prompter</button>
+        </div>
+      </div>
+      <div class="editor-wrap">
+        <div id="editor" class="editor" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true"
+             data-placeholder="Paste or type your script here… Select words and press Ctrl+B (or the B button) to bold them."></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ================= Prompter ================= -->
+<div id="prompter" hidden>
+  <div id="progress"><div id="progressBar"></div></div>
+
+  <!-- Everything inside #stage is mirrored/flipped together -->
+  <div id="stage">
+    <div id="guide" aria-hidden="true"><span class="arrow left">▶</span><span class="arrow right">◀</span></div>
+    <div id="scroller">
+      <div id="pBody" class="prompter-body"></div>
+    </div>
+    <div id="countdownEl" hidden></div>
+  </div>
+
+  <div id="pControls">
+    <div class="pc-row">
+      <button id="pPlay" class="btn primary pbtn" type="button" title="Play / pause (Space)">▶ Play</button>
+      <button id="pRestart" class="btn pbtn" type="button" title="Back to start (Home)">⏮</button>
+      <label class="ctl speed">
+        <span>Speed</span>
+        <input id="speedRange" type="range">
+        <input id="speedNum" type="number" class="num" inputmode="decimal">
+      </label>
+      <span id="pTime" class="muted ptime"></span>
+      <span class="spacer"></span>
+      <button id="pFull" class="btn pbtn" type="button" title="Fullscreen (F)">⛶ Fullscreen</button>
+      <button id="pHelpBtn" class="btn pbtn" type="button" title="Keyboard shortcuts (?)">?</button>
+      <button id="pExit" class="btn pbtn" type="button" title="Back to editor (Esc)">✕ Exit</button>
+    </div>
+    <div class="pc-row">
+      <label class="ctl">
+        <span>Font size</span>
+        <input id="sizeRange" type="range">
+        <input id="sizeNum" type="number" class="num" inputmode="numeric">
+      </label>
+      <label class="ctl">
+        <span>Margins %</span>
+        <input id="marginRange" type="range">
+        <input id="marginNum" type="number" class="num" inputmode="decimal">
+      </label>
+      <label class="ctl">
+        <span>Line spacing</span>
+        <input id="lhRange" type="range">
+        <input id="lhNum" type="number" class="num" inputmode="decimal">
+      </label>
+      <label class="ctl">
+        <span>Reading line %</span>
+        <input id="guideRange" type="range">
+        <input id="guideNum" type="number" class="num" inputmode="numeric">
+      </label>
+    </div>
+    <div class="pc-row toggles">
+      <label class="toggle"><input id="optMirrorH" type="checkbox"> Mirror ↔ (H)</label>
+      <label class="toggle"><input id="optMirrorV" type="checkbox"> Flip ↕ (V)</label>
+      <label class="toggle"><input id="optGuide" type="checkbox"> Reading line (G)</label>
+      <label class="toggle"><input id="optCountdown" type="checkbox"> 3‑2‑1 countdown</label>
+      <label class="toggle"><input id="optHighlight" type="checkbox"> Highlight bold</label>
+      <label class="toggle"><input id="optUpper" type="checkbox"> UPPERCASE</label>
+    </div>
+  </div>
+
+  <div id="pHelp" hidden>
+    <div class="help-card">
+      <h3>Keyboard &amp; remote shortcuts</h3>
+      <dl>
+        <dt>Space / K</dt><dd>Play / pause</dd>
+        <dt>↑ / ↓</dt><dd>Speed +1 / −1 (Shift: ±5)</dd>
+        <dt>← / →</dt><dd>Back / forward one line</dd>
+        <dt>Page Up / Down</dt><dd>Jump half a screen</dd>
+        <dt>Home / R</dt><dd>Back to start</dd>
+        <dt>End</dt><dd>Jump to end</dd>
+        <dt>+ / −</dt><dd>Font size</dd>
+        <dt>[ / ]</dt><dd>Margins</dd>
+        <dt>H / V</dt><dd>Mirror horizontally / flip vertically</dd>
+        <dt>G</dt><dd>Toggle reading line</dd>
+        <dt>F</dt><dd>Fullscreen</dd>
+        <dt>Esc</dt><dd>Exit to editor</dd>
+        <dt>Mouse wheel / drag</dt><dd>Scroll manually</dd>
+        <dt>Click / tap text</dt><dd>Play / pause</dd>
+      </dl>
+      <button id="pHelpClose" class="btn primary" type="button">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
